@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Menu from "@/components/Menu";
+import StoreMenu from "@/components/StoreMenu";
 import { getStoreBySlug, listStoreSlugs } from "@/lib/stores";
 
 export async function generateStaticParams() {
@@ -22,7 +22,7 @@ async function StoreContent({ params }: { params: PageProps<"/[slug]">["params"]
   const { slug } = await params;
   const store = await getStoreBySlug(slug);
   if (!store) notFound();
-  return <Menu store={store} />;
+  return <StoreMenu store={store} />;
 }
 
 export default function StorePage(props: PageProps<"/[slug]">) {
