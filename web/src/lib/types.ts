@@ -1,3 +1,5 @@
+export type StoreType = "restaurante" | "hamburgueria" | "lanchonete";
+
 export type Category = {
   id: string;
   name: string;
@@ -23,6 +25,7 @@ export type DayHours = {
 
 export type Store = {
   slug: string;
+  type: StoreType;
   name: string;
   tagline: string;
   whatsapp: string; // DDI + DDD + number

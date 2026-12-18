@@ -1,5 +1,6 @@
 "use client";
 
+import { STORE_TYPES } from "@/lib/storeTypes";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CartItem, Product, Store } from "@/lib/types";
 import { getOpenStatus, type OpenStatus } from "@/lib/hours";
@@ -135,6 +136,9 @@ export default function Menu({ store }: { store: Store }) {
           <h2 className={styles.heroTitle}>{store.name}</h2>
           <p className={styles.heroSubtitle}>{store.tagline}</p>
           <div className={styles.chips}>
+            <span className={styles.chip}>
+              {STORE_TYPES[store.type].emoji} {STORE_TYPES[store.type].label}
+            </span>
             {status && (
               <span className={`${styles.chip} ${styles.status}`}>
                 <span className={`${styles.dot} ${status.open ? styles.dotOpen : styles.dotClosed}`} />
