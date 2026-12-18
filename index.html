@@ -635,17 +635,69 @@
                                     </div>
 
                                     <div class="notification-details" id="notificationDetails">
-                                        <h3 style="font-size: 0.875rem; font-weight: 700; color: var(--color-gray-700); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em;">
-                                            Personalize as mensagens:
-                                        </h3>
-                                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                            <h3 style="font-size: 0.875rem; font-weight: 700; color: var(--color-gray-700); margin: 0; text-transform: uppercase; letter-spacing: 0.05em;">
+                                                Personalize as mensagens:
+                                            </h3>
+                                            <button type="button" class="btn-secondary" onclick="toggleEditMode()" id="toggleEditBtn" style="font-size: 0.75rem; padding: 0.5rem 0.75rem;">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                                </svg>
+                                                Editar
+                                            </button>
+                                        </div>
+
+                                        <!-- Visualização (modo leitura) -->
+                                        <div id="notificationPreview" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                            <div class="notification-preview-item">
+                                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                                    <input type="checkbox" id="enablePreparing" checked onchange="updateNotificationSettings()" style="width: 1.25rem; height: 1.25rem; cursor: pointer; accent-color: var(--color-primary);">
+                                                    <div class="notification-icon preparing">🍳</div>
+                                                    <div style="flex: 1;">
+                                                        <strong style="display: block; font-size: 0.875rem; color: var(--color-gray-800); margin-bottom: 0.25rem;">Preparando</strong>
+                                                        <p id="previewPreparing" style="font-size: 0.875rem; color: var(--color-gray-600); margin: 0;">🍳 Seu pedido está sendo preparado com carinho!</p>
+                                                    </div>
+                                                    <div class="order-badge">1º</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="notification-preview-item">
+                                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                                    <input type="checkbox" id="enableReady" checked onchange="updateNotificationSettings()" style="width: 1.25rem; height: 1.25rem; cursor: pointer; accent-color: var(--color-primary);">
+                                                    <div class="notification-icon ready">✅</div>
+                                                    <div style="flex: 1;">
+                                                        <strong style="display: block; font-size: 0.875rem; color: var(--color-gray-800); margin-bottom: 0.25rem;">Pronto</strong>
+                                                        <p id="previewReady" style="font-size: 0.875rem; color: var(--color-gray-600); margin: 0;">✅ Seu pedido está pronto e saindo para entrega!</p>
+                                                    </div>
+                                                    <div class="order-badge">2º</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="notification-preview-item">
+                                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                                    <input type="checkbox" id="enableDelivered" checked onchange="updateNotificationSettings()" style="width: 1.25rem; height: 1.25rem; cursor: pointer; accent-color: var(--color-primary);">
+                                                    <div class="notification-icon delivered">🎉</div>
+                                                    <div style="flex: 1;">
+                                                        <strong style="display: block; font-size: 0.875rem; color: var(--color-gray-800); margin-bottom: 0.25rem;">Entregue</strong>
+                                                        <p id="previewDelivered" style="font-size: 0.875rem; color: var(--color-gray-600); margin: 0;">🎉 Pedido entregue! Obrigado pela preferência!</p>
+                                                    </div>
+                                                    <div class="order-badge">3º</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Modo de edição -->
+                                        <div id="notificationEditMode" style="display: none; flex-direction: column; gap: 1rem;">
                                             <!-- Preparando -->
                                             <div class="notification-edit-item">
                                                 <div class="notification-edit-header">
-                                                    <div class="notification-icon preparing">
-                                                        🍳
-                                                    </div>
+                                                    <div class="notification-icon preparing">🍳</div>
                                                     <strong>Preparando</strong>
+                                                    <div style="margin-left: auto; display: flex; align-items: center; gap: 0.5rem;">
+                                                        <label style="font-size: 0.75rem; color: var(--color-gray-600);">Ordem:</label>
+                                                        <input type="number" id="orderPreparing" value="1" min="1" max="3" class="form-input" style="width: 4rem; padding: 0.25rem 0.5rem; text-align: center;">
+                                                    </div>
                                                 </div>
                                                 <textarea id="msgPreparing" class="form-input" rows="2" placeholder="Digite a mensagem que será enviada quando o pedido entrar em preparo...">🍳 Seu pedido está sendo preparado com carinho!</textarea>
                                             </div>
@@ -653,10 +705,12 @@
                                             <!-- Pronto -->
                                             <div class="notification-edit-item">
                                                 <div class="notification-edit-header">
-                                                    <div class="notification-icon ready">
-                                                        ✅
-                                                    </div>
+                                                    <div class="notification-icon ready">✅</div>
                                                     <strong>Pronto</strong>
+                                                    <div style="margin-left: auto; display: flex; align-items: center; gap: 0.5rem;">
+                                                        <label style="font-size: 0.75rem; color: var(--color-gray-600);">Ordem:</label>
+                                                        <input type="number" id="orderReady" value="2" min="1" max="3" class="form-input" style="width: 4rem; padding: 0.25rem 0.5rem; text-align: center;">
+                                                    </div>
                                                 </div>
                                                 <textarea id="msgReady" class="form-input" rows="2" placeholder="Digite a mensagem que será enviada quando o pedido estiver pronto...">✅ Seu pedido está pronto e saindo para entrega!</textarea>
                                             </div>
@@ -664,16 +718,18 @@
                                             <!-- Entregue -->
                                             <div class="notification-edit-item">
                                                 <div class="notification-edit-header">
-                                                    <div class="notification-icon delivered">
-                                                        🎉
-                                                    </div>
+                                                    <div class="notification-icon delivered">🎉</div>
                                                     <strong>Entregue</strong>
+                                                    <div style="margin-left: auto; display: flex; align-items: center; gap: 0.5rem;">
+                                                        <label style="font-size: 0.75rem; color: var(--color-gray-600);">Ordem:</label>
+                                                        <input type="number" id="orderDelivered" value="3" min="1" max="3" class="form-input" style="width: 4rem; padding: 0.25rem 0.5rem; text-align: center;">
+                                                    </div>
                                                 </div>
                                                 <textarea id="msgDelivered" class="form-input" rows="2" placeholder="Digite a mensagem que será enviada quando o pedido for entregue...">🎉 Pedido entregue! Obrigado pela preferência!</textarea>
                                             </div>
                                         </div>
 
-                                        <button class="btn-primary" onclick="saveNotificationMessages()" style="margin-top: 1rem;">
+                                        <button class="btn-primary" onclick="saveNotificationMessages()" id="saveNotificationBtn" style="margin-top: 1rem; display: none;">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
                                                 <polyline points="17 21 17 13 7 13 7 21"/>

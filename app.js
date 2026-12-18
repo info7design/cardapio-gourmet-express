@@ -188,51 +188,22 @@ function renderBusinessInfo() {
     const businessInfoContainer = document.getElementById('businessInfo');
     if (!businessInfoContainer) return;
 
-    const hours = loadFromLocalStorage('hours') || DEFAULT_HOURS;
-    // Mapear getDay() (0=Dom, 1=Seg, ..., 6=Sáb) para o índice do array (0=Seg, ..., 6=Dom)
-    const dayOfWeek = new Date().getDay();
-    const today = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // Domingo=6, Segunda=0, ..., Sábado=5
-    const todayInfo = hours[today];
-
-    const hoursHTML = hours.map((day, index) => {
-        const isToday = index === today;
-        const statusText = day.closed ? 'Fechado' : `${day.open} - ${day.close}`;
-        return `
-            <div class="info-hours-item ${isToday ? 'today' : ''}">
-                <span class="info-hours-day">${day.day}</span>
-                <span class="info-hours-time ${day.closed ? 'closed' : ''}">${statusText}</span>
-            </div>
-        `;
-    }).join('');
-
     businessInfoContainer.innerHTML = `
-        <div class="business-info-card">
-            <div class="info-section">
-                <h3 class="info-title">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"/>
-                        <polyline points="12 6 12 12 16 14"/>
-                    </svg>
-                    Horário de Funcionamento
-                </h3>
-                <div class="info-hours-list">
-                    ${hoursHTML}
-                </div>
-            </div>
-            <div class="info-section">
-                <h3 class="info-title">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                    </svg>
-                    Contato WhatsApp
-                </h3>
-                <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" class="info-whatsapp-link">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <div class="help-section">
+            <a href="https://wa.me/${WHATSAPP_NUMBER}?text=Olá! Preciso de ajuda." target="_blank" class="help-button">
+                <div class="help-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
                     </svg>
-                    ${WHATSAPP_NUMBER.replace(/^55/, '').replace(/(\\d{2})(\\d{5})(\\d{4})/, '($1) $2-$3')}
-                </a>
-            </div>
+                </div>
+                <div class="help-content">
+                    <span class="help-title">Precisa de Ajuda?</span>
+                    <span class="help-subtitle">Fale conosco no WhatsApp</span>
+                </div>
+                <svg class="help-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </a>
         </div>
     `;
 }
@@ -240,59 +211,6 @@ function renderBusinessInfo() {
 // ================================================
 // PRODUCT RENDERING
 // ================================================
-
-function renderBusinessInfo() {
-    const businessInfoContainer = document.getElementById('businessInfo');
-    if (!businessInfoContainer) return;
-
-    const hours = loadFromLocalStorage('hours') || DEFAULT_HOURS;
-    // Mapear getDay() (0=Dom, 1=Seg, ..., 6=Sáb) para o índice do array (0=Seg, ..., 6=Dom)
-    const dayOfWeek = new Date().getDay();
-    const today = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // Domingo=6, Segunda=0, ..., Sábado=5
-    const todayInfo = hours[today];
-
-    const hoursHTML = hours.map((day, index) => {
-        const isToday = index === today;
-        const statusText = day.closed ? 'Fechado' : `${day.open} - ${day.close}`;
-        return `
-            <div class="info-hours-item ${isToday ? 'today' : ''}">
-                <span class="info-hours-day">${day.day}</span>
-                <span class="info-hours-time ${day.closed ? 'closed' : ''}">${statusText}</span>
-            </div>
-        `;
-    }).join('');
-
-    businessInfoContainer.innerHTML = `
-        <div class="business-info-card">
-            <div class="info-section">
-                <h3 class="info-title">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"/>
-                        <polyline points="12 6 12 12 16 14"/>
-                    </svg>
-                    Horário de Funcionamento
-                </h3>
-                <div class="info-hours-list">
-                    ${hoursHTML}
-                </div>
-            </div>
-            <div class="info-section">
-                <h3 class="info-title">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                    </svg>
-                    Contato WhatsApp
-                </h3>
-                <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" class="info-whatsapp-link">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-                    </svg>
-                    ${WHATSAPP_NUMBER.replace(/^55/, '').replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3')}
-                </a>
-            </div>
-        </div>
-    `;
-}
 
 function renderProducts() {
     const productsGrid = document.getElementById('productsGrid');
@@ -739,6 +657,13 @@ function updateOrderStatus(orderId, newStatus) {
 }
 
 function sendStatusUpdate(order, newStatus) {
+    // Check if this specific notification is enabled
+    const enabledNotifications = loadFromLocalStorage('notificationEnabled');
+    if (enabledNotifications && !enabledNotifications[newStatus]) {
+        console.log(`Notification for ${newStatus} is disabled`);
+        return; // Don't send if this notification type is disabled
+    }
+
     // Load custom messages or use defaults
     const savedMessages = loadFromLocalStorage('notificationMessages');
     const defaultMessages = {
@@ -965,17 +890,133 @@ function saveNotificationMessages() {
         delivered: document.getElementById('msgDelivered').value.trim()
     };
 
+    const order = {
+        preparing: parseInt(document.getElementById('orderPreparing').value) || 1,
+        ready: parseInt(document.getElementById('orderReady').value) || 2,
+        delivered: parseInt(document.getElementById('orderDelivered').value) || 3
+    };
+
+    const enabled = {
+        preparing: document.getElementById('enablePreparing').checked,
+        ready: document.getElementById('enableReady').checked,
+        delivered: document.getElementById('enableDelivered').checked
+    };
+
     if (!messages.preparing || !messages.ready || !messages.delivered) {
         alert('Por favor, preencha todas as mensagens.');
         return;
     }
 
     saveToLocalStorage('notificationMessages', messages);
+    saveToLocalStorage('notificationOrder', order);
+    saveToLocalStorage('notificationEnabled', enabled);
+    
+    updateNotificationPreview();
+    toggleEditMode(); // Volta para modo visualização
     alert('Mensagens salvas com sucesso!');
+}
+
+function toggleEditMode() {
+    const editMode = document.getElementById('notificationEditMode');
+    const preview = document.getElementById('notificationPreview');
+    const saveBtn = document.getElementById('saveNotificationBtn');
+    const toggleBtn = document.getElementById('toggleEditBtn');
+
+    const isEditing = editMode.style.display !== 'none';
+
+    if (isEditing) {
+        // Voltar para visualização
+        editMode.style.display = 'none';
+        preview.style.display = 'flex';
+        saveBtn.style.display = 'none';
+        toggleBtn.innerHTML = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Editar
+        `;
+    } else {
+        // Entrar em modo de edição
+        editMode.style.display = 'flex';
+        preview.style.display = 'none';
+        saveBtn.style.display = 'inline-flex';
+        toggleBtn.innerHTML = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            Cancelar
+        `;
+    }
+}
+
+function updateNotificationSettings() {
+    const enabled = {
+        preparing: document.getElementById('enablePreparing').checked,
+        ready: document.getElementById('enableReady').checked,
+        delivered: document.getElementById('enableDelivered').checked
+    };
+    
+    saveToLocalStorage('notificationEnabled', enabled);
+}
+
+function updateNotificationPreview() {
+    const messages = loadFromLocalStorage('notificationMessages');
+    const order = loadFromLocalStorage('notificationOrder');
+    const enabled = loadFromLocalStorage('notificationEnabled');
+
+    if (messages) {
+        const previewPreparing = document.getElementById('previewPreparing');
+        const previewReady = document.getElementById('previewReady');
+        const previewDelivered = document.getElementById('previewDelivered');
+
+        if (previewPreparing) previewPreparing.textContent = messages.preparing;
+        if (previewReady) previewReady.textContent = messages.ready;
+        if (previewDelivered) previewDelivered.textContent = messages.delivered;
+    }
+
+    if (enabled) {
+        const enablePreparing = document.getElementById('enablePreparing');
+        const enableReady = document.getElementById('enableReady');
+        const enableDelivered = document.getElementById('enableDelivered');
+
+        if (enablePreparing) enablePreparing.checked = enabled.preparing !== false;
+        if (enableReady) enableReady.checked = enabled.ready !== false;
+        if (enableDelivered) enableDelivered.checked = enabled.delivered !== false;
+    }
+
+    // Update order badges based on saved order
+    if (order) {
+        const items = [
+            { status: 'preparing', order: order.preparing },
+            { status: 'ready', order: order.ready },
+            { status: 'delivered', order: order.delivered }
+        ];
+
+        // Sort by order number
+        items.sort((a, b) => a.order - b.order);
+
+        // Update visual order
+        const preview = document.getElementById('notificationPreview');
+        if (preview) {
+            const badges = preview.querySelectorAll('.order-badge');
+            items.forEach((item, index) => {
+                const badge = preview.querySelector(`#enable${item.status.charAt(0).toUpperCase() + item.status.slice(1)}`);
+                if (badge && badge.parentElement) {
+                    const badgeElement = badge.parentElement.querySelector('.order-badge');
+                    if (badgeElement) {
+                        badgeElement.textContent = `${index + 1}º`;
+                    }
+                }
+            });
+        }
+    }
 }
 
 function loadNotificationMessages() {
     const savedMessages = loadFromLocalStorage('notificationMessages');
+    const savedOrder = loadFromLocalStorage('notificationOrder');
     
     const defaultMessages = {
         preparing: '🍳 Seu pedido está sendo preparado com carinho!',
@@ -983,15 +1024,32 @@ function loadNotificationMessages() {
         delivered: '🎉 Pedido entregue! Obrigado pela preferência!'
     };
 
+    const defaultOrder = {
+        preparing: 1,
+        ready: 2,
+        delivered: 3
+    };
+
     const messages = savedMessages || defaultMessages;
+    const order = savedOrder || defaultOrder;
 
     const msgPreparing = document.getElementById('msgPreparing');
     const msgReady = document.getElementById('msgReady');
     const msgDelivered = document.getElementById('msgDelivered');
 
+    const orderPreparing = document.getElementById('orderPreparing');
+    const orderReady = document.getElementById('orderReady');
+    const orderDelivered = document.getElementById('orderDelivered');
+
     if (msgPreparing) msgPreparing.value = messages.preparing;
     if (msgReady) msgReady.value = messages.ready;
     if (msgDelivered) msgDelivered.value = messages.delivered;
+
+    if (orderPreparing) orderPreparing.value = order.preparing;
+    if (orderReady) orderReady.value = order.ready;
+    if (orderDelivered) orderDelivered.value = order.delivered;
+
+    updateNotificationPreview();
 }
 
 function loadSettingsTab() {
