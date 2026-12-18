@@ -36,6 +36,7 @@
                     <div class="hero-text">
                         <h2 class="hero-title">Fome de Quê?</h2>
                         <p class="hero-subtitle">Peça os melhores sabores da cidade agora mesmo.</p>
+                        <div class="hero-chips" id="heroChips"></div>
                     </div>
                     <div class="hero-icon">
                         <svg width="120" height="120" viewBox="0 0 24 24" fill="currentColor" opacity="0.2">
@@ -73,7 +74,7 @@
         <!-- Products Grid -->
         <main class="products">
             <div class="container">
-                <div class="products-grid" id="productsGrid">
+                <div class="menu-sections" id="productsGrid">
                     <!-- Products will be inserted here by JavaScript -->
                 </div>
             </div>
@@ -594,6 +595,16 @@
                             <div class="config-body">
                                 <div class="hours-grid" id="hoursGrid">
                                     <!-- Hours will be inserted here -->
+                                </div>
+                                <div class="delivery-fields">
+                                    <label class="delivery-field">
+                                        <span>Tempo de entrega</span>
+                                        <input type="text" id="deliveryTimeInput" class="hours-input" placeholder="Ex: 40-50 min">
+                                    </label>
+                                    <label class="delivery-field">
+                                        <span>Taxa de entrega</span>
+                                        <input type="text" id="deliveryFeeInput" class="hours-input" placeholder="Ex: R$ 5,00 ou Grátis">
+                                    </label>
                                 </div>
                                 <button class="btn-primary" onclick="saveHours()" style="margin-top: 1rem;">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

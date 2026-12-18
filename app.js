@@ -163,22 +163,54 @@ function switchView(viewName) {
 // CATEGORY MANAGEMENT
 // ================================================
 
-function setActiveCategory(categoryId) {
+function setActiveCategory(categoryId, scroll = true) {
     state.activeCategory = categoryId;
 
-    // Update category buttons
-    const categoryButtons = document.querySelectorAll('.category-btn');
-    categoryButtons.forEach(btn => {
-        if (btn.dataset.category === categoryId) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
+    document.querySelectorAll('.category-btn').forEach(btn => {
+        const isActive = btn.dataset.category === categoryId;
+        btn.classList.toggle('active', isActive);
+        if (isActive && !scroll) {
+            // Keep the active pill visible inside the horizontal nav
+            btn.scrollIntoView({ block: 'nearest', inline: 'center' });
         }
     });
 
-    // Render products for this category
-    renderProducts();
+    if (scroll) {
+        const section = document.getElementById(`cat-${categoryId}`);
+        if (section) {
+            const header = document.querySelector('.header');
+            const nav = document.getElementById('categoriesNav');
+            const offset = (header?.offsetHeight || 0) + (nav?.offsetHeight || 0) + 8;
+            const top = section.getBoundingClientRect().top + window.scrollY - offset;
+            scrollingToCategory = true;
+            window.scrollTo({ top, behavior: 'smooth' });
+            clearTimeout(scrollLockTimer);
+            scrollLockTimer = setTimeout(() => { scrollingToCategory = false; }, 700);
+        }
+    }
 }
+
+// Highlight the category whose section is currently on screen
+let scrollingToCategory = false;
+let scrollLockTimer = null;
+
+function updateActiveCategoryOnScroll() {
+    if (scrollingToCategory || state.currentView !== 'menu') return;
+    const sections = document.querySelectorAll('.menu-section');
+    if (!sections.length) return;
+
+    const header = document.querySelector('.header');
+    const nav = document.getElementById('categoriesNav');
+    const line = (header?.offsetHeight || 0) + (nav?.offsetHeight || 0) + 24;
+
+    let current = sections[0].dataset.category;
+    sections.forEach(sec => {
+        if (sec.getBoundingClientRect().top <= line) current = sec.dataset.category;
+    });
+    if (current !== state.activeCategory) setActiveCategory(current, false);
+}
+
+window.addEventListener('scroll', updateActiveCategoryOnScroll, { passive: true });
 
 // ================================================
 // BUSINESS INFO RENDERING
@@ -209,46 +241,124 @@ function renderBusinessInfo() {
 }
 
 // ================================================
+// HERO STATUS (open/closed, hours, delivery)
+// ================================================
+
+function timeToMinutes(t) {
+    const [h, m] = (t || '0:0').split(':').map(Number);
+    return h * 60 + (m || 0);
+}
+
+// Returns { open, text } based on today's schedule (supports closing after midnight)
+function getOpenStatus(now = new Date()) {
+    const hours = loadFromLocalStorage('hours') || DEFAULT_HOURS;
+    const idx = (now.getDay() + 6) % 7; // Monday = 0
+    const today = hours[idx];
+    const yesterday = hours[(idx + 6) % 7];
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    const range = d => {
+        const o = timeToMinutes(d.open);
+        let c = timeToMinutes(d.close);
+        if (c <= o) c += 1440; // closes after midnight
+        return [o, c];
+    };
+
+    // Still open from yesterday's late shift?
+    if (yesterday && !yesterday.closed) {
+        const [o, c] = range(yesterday);
+        if (c > 1440 && nowMin < c - 1440) {
+            return { open: true, text: `Fecha às ${yesterday.close}` };
+        }
+    }
+    if (today && !today.closed) {
+        const [o, c] = range(today);
+        if (nowMin >= o && nowMin < c) return { open: true, text: `Fecha às ${today.close}` };
+        if (nowMin < o) return { open: false, text: `Abre hoje às ${today.open}` };
+    }
+    for (let i = 1; i <= 7; i++) {
+        const d = hours[(idx + i) % 7];
+        if (d && !d.closed) {
+            return { open: false, text: i === 1 ? `Abre amanhã às ${d.open}` : `Abre ${d.day} às ${d.open}` };
+        }
+    }
+    return { open: false, text: 'Fechado' };
+}
+
+function renderHero() {
+    const chips = document.getElementById('heroChips');
+    if (!chips) return;
+
+    const status = getOpenStatus();
+    const info = loadFromLocalStorage('deliveryInfo') || {};
+    const clock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+    const bike = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
+
+    chips.innerHTML = `
+        <span class="hero-chip hero-status ${status.open ? 'is-open' : 'is-closed'}">
+            <span class="status-dot"></span>${status.open ? 'Aberto' : 'Fechado'} · ${status.text}
+        </span>
+        ${info.time ? `<span class="hero-chip">${clock}${info.time}</span>` : ''}
+        ${info.fee ? `<span class="hero-chip">${bike}${info.fee}</span>` : ''}
+    `;
+}
+
+// ================================================
 // PRODUCT RENDERING
 // ================================================
 
-function renderProducts() {
-    const productsGrid = document.getElementById('productsGrid');
-    if (!productsGrid) return;
-
-    const filteredProducts = PRODUCTS.filter(p => p.category === state.activeCategory);
-
-    if (filteredProducts.length === 0) {
-        productsGrid.innerHTML = `
-            <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--color-gray-400);">
-                <p>Nenhum produto cadastrado nesta categoria ainda.</p>
-            </div>
-        `;
-        return;
-    }
-
-    productsGrid.innerHTML = filteredProducts.map(product => `
+function renderProductCard(product) {
+    return `
         <div class="product-card">
             <div class="product-image-wrapper">
-                <img src="${product.image}" 
-                     alt="${product.name}" 
+                <img src="${product.image}"
+                     alt="${product.name}"
                      class="product-image"
-                     onerror="this.src='https://via.placeholder.com/150'">
+                     loading="lazy"
+                     onerror="this.src='https://via.placeholder.com/300'">
             </div>
             <div class="product-info">
                 <h3 class="product-name">${product.name}</h3>
                 <p class="product-description">${product.description}</p>
                 <div class="product-footer">
                     <span class="product-price">R$ ${formatPrice(product.price)}</span>
-                    <button class="btn-add-cart" onclick="addToCart(${product.id})">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <button class="btn-add-cart" onclick="addToCart(${product.id})" aria-label="Adicionar ${product.name} ao carrinho">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                         </svg>
                     </button>
                 </div>
             </div>
         </div>
-    `).join('');
+    `;
+}
+
+function renderProducts() {
+    const container = document.getElementById('productsGrid');
+    if (!container) return;
+
+    const visibleCategories = CATEGORIES.filter(cat => cat.visible !== false);
+
+    const sections = visibleCategories.map(category => {
+        const items = PRODUCTS.filter(p => p.category === category.id);
+        if (items.length === 0) return '';
+        return `
+            <section class="menu-section" id="cat-${category.id}" data-category="${category.id}">
+                <h2 class="menu-section-title">
+                    <span class="menu-section-icon">${category.icon}</span>${category.name}
+                </h2>
+                <div class="products-grid">
+                    ${items.map(renderProductCard).join('')}
+                </div>
+            </section>
+        `;
+    }).join('');
+
+    container.innerHTML = sections || `
+        <div style="text-align: center; padding: 3rem; color: var(--color-gray-400);">
+            <p>Nenhum produto cadastrado ainda.</p>
+        </div>
+    `;
 }
 
 // ================================================
@@ -738,6 +848,7 @@ function renderHoursConfig() {
 
     const hours = loadFromLocalStorage('hours') || DEFAULT_HOURS;
 
+    loadDeliveryInfo();
     hoursGrid.innerHTML = hours.map((day, index) => `
         <div class="hours-item">
             <div class="hours-day">${day.day}</div>
@@ -769,6 +880,14 @@ function renderHoursConfig() {
     `).join('');
 }
 
+function loadDeliveryInfo() {
+    const info = loadFromLocalStorage('deliveryInfo') || {};
+    const timeInput = document.getElementById('deliveryTimeInput');
+    const feeInput = document.getElementById('deliveryFeeInput');
+    if (timeInput) timeInput.value = info.time || '';
+    if (feeInput) feeInput.value = info.fee || '';
+}
+
 function toggleDayClosed(index) {
     const openInput = document.getElementById(`open-${index}`);
     const closeInput = document.getElementById(`close-${index}`);
@@ -793,7 +912,12 @@ function saveHours() {
     });
 
     saveToLocalStorage('hours', hours);
+    saveToLocalStorage('deliveryInfo', {
+        time: document.getElementById('deliveryTimeInput').value.trim(),
+        fee: document.getElementById('deliveryFeeInput').value.trim()
+    });
     renderBusinessInfo(); // Atualizar no cardápio também
+    renderHero();
     alert('Horários salvos com sucesso!');
 }
 
@@ -1565,14 +1689,8 @@ function initializeApp() {
 
     // Render business info in menu
     renderBusinessInfo();
-
-    // Setup category buttons
-    const categoryButtons = document.querySelectorAll('.category-btn');
-    categoryButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            setActiveCategory(btn.dataset.category);
-        });
-    });
+    renderHero();
+    setInterval(renderHero, 60000); // keep open/closed status fresh
 
     // Setup keyboard shortcuts
     document.addEventListener('keydown', (e) => {
